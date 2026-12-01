@@ -118,6 +118,7 @@
   .stat:last-child{border-right:none}
   .stat b{font-family:var(--serif);font-size:42px;color:var(--gold-l);display:block;line-height:1;font-weight:600}
   .stat span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:8px;display:block}
+  .stat b.txt{font-size:clamp(22px,2.4vw,30px);line-height:1.1;letter-spacing:.01em}
   @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--line-soft);padding-bottom:26px}}
 
   /* ornament divider */
@@ -351,10 +352,10 @@
         </div>
       </div>
       <div class="stats">
-        <div class="stat reveal"><b data-count="250" data-suffix="+">0</b><span>карточек в работе</span></div>
-        <div class="stat reveal"><b data-count="4.9" data-dec="1" data-suffix="★">0</b><span>средний результат</span></div>
-        <div class="stat reveal"><b data-count="100" data-suffix="%">0</b><span>постоплата</span></div>
-        <div class="stat reveal"><b data-count="1" data-suffix=" мес">0</b><span>гарантия на отзывы</span></div>
+        <div class="stat reveal"><b data-count="68" data-suffix="+">0</b><span>карточек в работе</span></div>
+        <div class="stat reveal"><b data-count="800" data-suffix="+">0</b><span>отзывов в месяц</span></div>
+        <div class="stat reveal"><b class="txt">Постоплата</b><span>после публикации</span></div>
+        <div class="stat reveal"><b data-count="1" data-suffix=" месяц">0</b><span>гарантия на отзывы</span></div>
       </div>
     </div>
   </section>
@@ -569,13 +570,22 @@
   }
   window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
-  // reveal
+  // reveal + counters
+  function runCounters(root){
+    if(root.matches && root.matches('[data-count]')) count(root);
+    root.querySelectorAll('[data-count]').forEach(count);
+  }
   const io=new IntersectionObserver((es)=>{
     es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in');
-      if(e.target.dataset && e.target.dataset.count!==undefined) count(e.target);
+      runCounters(e.target);
       io.unobserve(e.target);} });
   },{threshold:.15});
   document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=((i%4)*70)+'ms'; io.observe(el); });
+
+  // страховка: если блок уже в кадре и счётчик не сработал
+  window.addEventListener('load',()=>{
+    document.querySelectorAll('[data-count]').forEach(el=>{ if(el.textContent.trim()==='0') count(el); });
+  });
 
   // counters
   function count(el){
